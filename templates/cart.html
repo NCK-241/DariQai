@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block title %}Себет — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+  <p class="crumb"><a href="/?city={{ city | urlencode }}">Басты бет</a> / Себет</p>
+  <h1>Себет</h1>
+  {% if cart['items'] %}<div class="cart-layout">
+    <div class="cart-list">{% for row in cart['items'] %}<article class="panel cart-row">
+      <div><h3><a href="/medicine/{{ row.medicine_id }}?city={{ row.city | urlencode }}">{{ row.item }}</a></h3><p class="muted">{{ row.pickup }}</p><p>{{ row.price | tenge }} / дана · Қорда {{ row.stock }}</p></div>
+      <form class="quantity" data-quantity="{{ row.offer_id }}"><label><span class="sr-only">Саны</span><input name="quantity" type="number" min="1" max="10" value="{{ row.quantity }}" required></label><button class="button outline">Сақтау</button></form>
+      <button class="text-button" type="button" data-remove="{{ row.offer_id }}">Жою</button>
+    </article>{% endfor %}</div>
+    <aside class="panel cart-summary"><h2>Бронь сомасы</h2><strong>{{ cart.total | tenge }}</strong><p>Бронь алу нүктелерімен бірге тарихқа жазылады. Бұл оқу әрекеті.</p><button class="button primary" type="button" data-checkout>Броньды растау {{ icon('arrow',17) }}</button></aside>
+  </div>{% else %}<div class="empty">{{ icon('bag',34) }}<h2>Себет бос</h2><p>Дәрі карточкасынан дәріхана ұсынысын таңдаңыз.</p><a class="button primary" href="/catalog?city={{ city | urlencode }}">Дәрі іздеу</a></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Баға тарихы — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+  <p class="crumb"><a href="/medicine/{{ medicine.id }}?city={{ city | urlencode }}">{{ medicine.name }}</a> / Баға тарихы</p>
+  <div class="section-head"><div><h1>Баға тарихы</h1><p class="lead">{{ medicine.name }} · {{ medicine.form }} · {{ medicine.pack }}</p></div></div>
+  <div class="pharmacy-meta"><a class="pharmacy-name" href="/pharmacies/{{ pharmacy.id }}">{{ pharmacy.name }}</a> · {{ city }}, {{ pharmacy.address }}</div>
+  <section class="panel price-panel">
+    <p>Қазіргі баға</p><strong class="current-price">{{ offer.price | tenge }}</strong>
+    {% if points | length > 1 %}
+    <canvas class="price-chart" data-prices='{{ points | map(attribute="price") | list | tojson }}' role="img" aria-label="Бағаның өзгеру графигі. Мәндері төмендегі кестеде."></canvas>
+    {% else %}<p class="muted">Алғашқы баға тіркелді. Баға өзгергеннен кейін график көрсетіледі.</p>{% endif %}
+    <table class="price-table"><thead><tr><th scope="col">Тіркелген уақыт</th><th scope="col">Баға</th></tr></thead>
+      <tbody>{% for point in points | reverse %}<tr><td><time datetime="{{ point.recorded_at }}">{{ point.recorded_at | local_datetime }}</time></td><td>{{ point.price | tenge }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

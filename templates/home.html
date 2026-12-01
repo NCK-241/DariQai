@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon, pack %}
+{% block content %}
+<div class="wrap landing">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-image"></div>
+    <div class="hero-body">
+      <div class="hero-city">{{ icon('pin',16) }} {{ city }} <span class="dot"></span> Оқу режимі</div>
+      <h1 id="hero-title">Қажетті дәріні<br><em>тез табыңыз.</em></h1>
+      <p>Дәріханалардағы баға мен қорды бір жерден салыстырыңыз.</p>
+      <form class="hero-search" action="/catalog">
+        <input type="hidden" name="city" value="{{ city }}">
+        {{ icon('search',22) }}
+        <input name="q" type="search" maxlength="100" aria-label="Дәрінің атауы" placeholder="Дәрінің атауын енгізіңіз" required>
+        <button class="button primary">Іздеу {{ icon('arrow',17) }}</button>
+      </form>
+      <div class="quick"><span>Мысалы</span>{% for drug in ['Парацетамол','Ибупрофен','Лоратадин'] %}<a href="/catalog?city={{ city | urlencode }}&q={{ drug | urlencode }}">{{ drug }}</a>{% endfor %}</div>
+      <div class="hero-links"><a class="button primary" href="/catalog?city={{ city | urlencode }}">Каталогты ашу {{ icon('arrow',17) }}</a><a class="button outline" href="/pharmacies?city={{ city | urlencode }}">Дәріханалар {{ icon('pin',16) }}</a></div>
+    </div>
+    <div class="photo-label"><span>{{ icon('shield',21) }}</span><div><strong>Баға мен қор</strong><small>Дәріханалар бойынша салыстыру</small></div></div>
+  </section>
+  <section class="list-promo">
+    <span class="category-icon">{{ icon('heart',23) }}</span><div><h2>Бір тізім. Бірнеше дәріхана.</h2><p>Қажетті қаптамаларды сақтаңыз. Толық тізім қай дәріханада барын және жалпы соманы салыстырыңыз.</p></div>
+    <a class="button outline" href="/shopping-list?city={{ city | urlencode }}" data-list-link>Тізімді ашу {{ icon('arrow',17) }}</a>
+  </section>
+  <section class="section categories" aria-labelledby="category-title">
+    <div class="section-head"><h2 id="category-title">Дәрі санаттары</h2><a class="text-link" href="/catalog?city={{ city | urlencode }}">Барлық дәрілер {{ icon('arrow',17) }}</a></div>
+    <div class="category-grid">
+      {% for item in categories %}<a class="category-card" href="/catalog?city={{ city | urlencode }}&category={{ item.id }}">
+        <span class="category-icon c{{ loop.index0 % 6 }}">{{ icon(item.icon,24) }}</span><strong>{{ item.name }}</strong><span class="category-arrow">{{ icon('arrow',15) }}</span>
+      </a>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Каталогты басқару — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+  <p class="crumb"><a href="/account">Жеке кабинет</a> / Басқару</p>
+  <h1>Каталогты басқару</h1>
+  <nav class="admin-nav" aria-label="Басқару бөлімі"><a class="button primary" href="#inventory">Баға және қор</a><a class="button outline" href="#records">Дәрілер мен санаттар</a></nav>
+  <section class="panel inventory" id="inventory">
+    <div class="section-head"><h2>Баға және қор</h2>{% if pharmacy %}<a class="text-link" href="/pharmacies/{{ pharmacy.id }}">Дәріхана бетін ашу ↗</a>{% endif %}</div>
+    {% if pharmacy %}
+    <form class="inventory-tools" action="/admin#inventory">
+      <label>Дәріхана<select name="pharmacy_id">{% for location in pharmacies %}<option value="{{ location.id }}" {% if location.id == pharmacy.id %}selected{% endif %}>{{ location.city }} · {{ location.name }}</option>{% endfor %}</select></label>
+      <button class="button outline">Көрсету</button>
+      <label class="inventory-search">Дәрі бойынша сүзу<input type="search" id="inventory-search" maxlength="100" placeholder="Атауы немесе қаптамасы"></label>
+    </form>
+    <div class="inventory-list" data-pharmacy-id="{{ pharmacy.id }}">
+      {% for item in medicines %}{% set offer = offers.get(item.id) %}
+      <form class="inventory-row" data-offer="{{ item.id }}" data-search="{{ item.name }} {{ item.ingredient }} {{ item.pack }}">
+        <div><h3>{{ item.name }}</h3><p class="muted">{{ item.form }} · {{ item.pack }}</p><span class="tag {{ 'green' if offer and offer.stock else 'gray' }}" data-stock-status>{{ 'Қорда бар' if offer and offer.stock else ('Қорда жоқ' if offer else 'Ұсыныс қосылмаған') }}</span></div>
+        <label>Баға (₸)<input name="price" type="number" min="1" max="1000000" value="{{ offer.price if offer else '' }}" required></label>
+        <label>Қор (дана)<input name="stock" type="number" min="0" max="10000" value="{{ offer.stock if offer else '' }}" required></label>
+        <button class="button outline" data-save-offer>{{ 'Сақтау' if offer else 'Қосу' }}</button>
+      </form>
+      {% endfor %}
+      <p data-no-matches {% if medicines %}hidden{% endif %}>Дәрі табылмады.</p>
+    </div>
+    {% else %}<p>Дәріхана жазбасы жоқ.</p>{% endif %}
+  </section>
+  <div class="admin-grid" id="records">
+    <section class="panel"><h2>Дәрі жазбасы</h2>
+      <form data-admin="medicines">
+        <label>Жазба<select name="id" data-edit><option value="">Жаңа дәрі</option>{% for item in medicines if item.active %}<option value="{{ item.id }}" data-name="{{ item.name }}" data-ingredient="{{ item.ingredient }}" data-form="{{ item.form }}" data-pack="{{ item.pack }}" data-description="{{ item.description }}" data-category_id="{{ item.category_id }}">{{ item.name }} · {{ item.pack }}</option>{% endfor %}</select></label>
+        <div class="form-grid"><label>Атауы<input name="name" required minlength="2" maxlength="80"></label><label>Белсенді зат<input name="ingredient" required minlength="2" maxlength="80"></label><label>Дәрілік түрі<input name="form" required minlength="2" maxlength="80"></label><label>Қаптамасы<input name="pack" required maxlength="80"></label></div>
+        <label>Санаты<select name="category_id" required><option value="">Таңдаңыз</option>{% for item in categories %}<option value="{{ item.id }}">{{ item.name }}</option>{% endfor %}</select></label>
+        <label>Сипаттама<textarea name="description" required minlength="5" maxlength="500"></textarea></label>
+        <div class="form-actions"><button class="button primary">Сақтау</button><button type="button" class="button outline" data-delete disabled>Жою</button></div>
+      </form>
+    </section>
+    <div>
+      <section class="panel"><h2>Санат</h2><form data-admin="categories"><label>Жазба<select name="id" data-edit><option value="">Жаңа санат</option>{% for item in categories %}<option value="{{ item.id }}" data-name="{{ item.name }}">{{ item.name }}</option>{% endfor %}</select></label>
+        <label>Атауы<input name="name" required minlength="2" maxlength="60"></label><div class="form-actions"><button class="button primary">Сақтау</button><button type="button" class="button outline" data-delete disabled>Жою</button></div></form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

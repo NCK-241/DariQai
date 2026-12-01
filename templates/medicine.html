@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon, pack %}
+{% block title %}{{ medicine.name }} — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+  <p class="crumb"><a href="/catalog?city={{ city | urlencode }}">Дәрілер</a> / {{ medicine.name }}</p>
+  <section class="detail-header">{{ pack(medicine) }}<div><span class="tag">{{ category }}</span><h1>{{ medicine.name }}</h1><p class="lead">{{ medicine.form }} · {{ medicine.pack }}</p><p>{{ medicine.description }}</p><p class="muted">Белсенді заты · {{ medicine.ingredient }}</p><button class="button outline detail-save" type="button" data-list-toggle="{{ medicine.id }}" aria-pressed="false">{{ icon('heart',18) }} <span data-toggle-label>Тізімге қосу</span></button></div></section>
+  <section class="section">
+    <div class="section-head"><div><h2>Дәріханалардағы ұсыныстар</h2><p class="muted">{{ city }} · {{ offers | length }} ұсыныс</p></div></div>
+    <div class="notice">{{ icon('info',20) }}<span>Оқу каталогы. Мұндағы бронь нақты дәріханаға жіберілмейді.</span></div>
+    {% set first = namespace(found=false) %}
+    {% for offer in offers %}<article class="offer">
+      <div class="offer-icon">{{ icon('pin',23) }}</div>
+      <div class="offer-place"><h3><a class="pharmacy-name" href="/pharmacies/{{ offer.pharmacy_id }}">{{ offer.pharmacy }}</a></h3><p>{{ offer.address }}</p><small>{{ icon('clock',14) }} {{ offer.hours }}</small><span class="tag {{ 'green' if offer.status.is_open else 'gray' }}">{{ 'Ашық' if offer.status.is_open else 'Жабық' }}</span></div>
+      <div class="offer-status">{% if offer.stock %}<span class="tag green">{{ offer.stock }} дана бар</span>{% else %}<span class="tag gray">Қорда жоқ</span>{% endif %}</div>
+      <div class="offer-price"><strong>{{ offer.price | tenge }}</strong>{% if offer.stock and not first.found %}<small>Ең төмен баға</small>{% set first.found = true %}{% endif %}</div>
+      <div class="offer-actions">
+      {% if offer.stock and user %}<button class="button primary" type="button" data-add="{{ offer.id }}">Себетке {{ icon('plus',17) }}</button>
+      {% elif offer.stock %}<a class="button outline" href="/account?city={{ city | urlencode }}&next={{ request.url.path | urlencode }}">Кіріп, себетке қосу</a>
+      {% elif user %}<button class="button outline" type="button" data-watch="{{ offer.id }}" aria-pressed="{{ 'true' if offer.id in watches else 'false' }}">{{ 'Жазылуды жою' if offer.id in watches else 'Қорға жазылу' }}</button>
+      {% else %}<a class="button outline" href="/account?city={{ city | urlencode }}&next={{ request.url.path | urlencode }}">Кіріп, қорға жазылу</a>{% endif %}
+      <a class="offer-history" href="/offers/{{ offer.id }}/price-history">Баға тарихы {{ icon('arrow',14) }}</a>
+      </div>
+    </article>{% else %}<div class="empty"><h3>Ұсыныс табылмады</h3><p>Мәзірден басқа қаланы таңдауға болады.</p></div>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block title %}Дәріханалар — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+  <p class="crumb"><a href="/?city={{ city | urlencode }}">Басты бет</a> / Дәріханалар</p>
+  <h1>Дәріханалар</h1><p class="lead">{{ city }} · {{ pharmacies | length }} оқу нүктесі</p>
+  <div class="notice">{{ icon('info',20) }} Дәріхана атаулары мен мекенжайлар демонстрация үшін берілген.</div>
+  <div class="opening-filter"><a class="button {{ 'primary' if not open_now else 'outline' }}" href="/pharmacies?city={{ city | urlencode }}">Барлығы</a><a class="button {{ 'primary' if open_now else 'outline' }}" href="/pharmacies?city={{ city | urlencode }}&open_now=true">{{ icon('clock',17) }} Қазір ашық</a></div>
+  <div class="pharmacy-grid">{% for item, status in pharmacies %}<a class="panel pharmacy-card" href="/pharmacies/{{ item.id }}"><span class="category-icon c{{ loop.index0 }}">{{ icon('pin',23) }}</span><h2>{{ item.name }}</h2><p>{{ item.address }}</p><p class="muted">{{ icon('clock',16) }} {{ item.hours }}</p><p><span class="tag {{ 'green' if status.is_open else 'gray' }}">{{ 'Ашық' if status.is_open else 'Жабық' }}</span> <small class="muted">{{ status.detail if status.detail != item.hours else '' }}</small></p><span class="text-link">Дәрілерді көру {{ icon('arrow',17) }}</span></a>{% else %}<p class="muted">Қазір ашық дәріхана жоқ.</p>{% endfor %}</div>
+</div>
+{% endblock %}

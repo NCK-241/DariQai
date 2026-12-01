@@ -1,0 +1,29 @@
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+{% elif name == 'pin' %}<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+{% elif name == 'arrow' %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{% elif name == 'bag' %}<path d="M5 8h14l2 13H3L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+{% elif name == 'user' %}<circle cx="12" cy="7" r="3.5"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+{% elif name == 'heart' %}<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-5 5 3 11 8 15 5-4 13-10 8-15Z"/>
+{% elif name == 'pulse' %}<path d="M2 12h5l3-7 4 14 3-7h5"/>
+{% elif name == 'snow' %}<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/>
+{% elif name == 'leaf' %}<path d="M20 4C11 3 5 6 5 13a6 6 0 0 0 6 6c7 0 10-7 9-15ZM3 21l12-12"/>
+{% elif name == 'sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>
+{% elif name == 'spark' %}<path d="M12 2 9 9l-7 3 7 3 3 7 3-7 7-3-7-3-3-7Z"/>
+{% elif name == 'shield' %}<path d="m12 2 8 3v6c0 6-8 10-8 10S4 17 4 11V5l8-3Z"/><path d="m8 11 3 3 5-5"/>
+{% elif name == 'sliders' %}<path d="M3 6h18M3 12h18M3 18h18"/><path stroke-width="4" d="M8 6h.1M15 12h.1M10 18h.1"/>
+{% elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+{% elif name == 'grid' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+{% elif name == 'info' %}<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>
+{% else %}<path d="M6 12h12M12 6v12"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+{% macro pack(medicine) %}
+<div class="product-art {{ medicine.photo or 'lavender' }}" aria-hidden="true">
+  <div class="pack-shadow"></div>
+  <div class="box"><span class="box-brand">dári<span>+</span></span><span class="box-name">{{ medicine.name }}</span><span class="box-form">{{ medicine.pack }}</span><span class="box-mark">✚</span></div>
+  <div class="blister"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+{% endmacro %}

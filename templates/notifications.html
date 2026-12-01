@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block title %}Хабарламалар — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+  <p class="crumb"><a href="/account?city={{ city | urlencode }}">Жеке кабинет</a> / Хабарламалар</p>
+  <div class="section-head"><h1>Хабарламалар</h1>{% if notices | selectattr('0.read', 'equalto', false) | list %}<button class="button outline" type="button" data-read-notices="{{ notices[0][0].id }}">Оқылды деп белгілеу</button>{% endif %}</div>
+  {% if notices %}
+  <div class="panel">
+    {% for note, medicine, pharmacy in notices %}
+    <div class="activity-row"><div><h3>Қорға қайта түсті {% if not note.read %}<span class="tag green">Жаңа</span>{% endif %}</h3><p>{{ note.message }}</p><p class="muted"><time datetime="{{ note.created_at }}">{{ note.created_at | local_datetime }}</time></p></div>
+      {% if medicine.active %}<a class="button outline" href="/medicine/{{ medicine.id }}?city={{ pharmacy.city | urlencode }}">Қазіргі қорды көру {{ icon('arrow',16) }}</a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty"><h2>Жаңа хабарлама жоқ</h2><p>Сіз жазылған дәрі қайта түскенде хабарлама осы жерде пайда болады.</p></div>{% endif %}
+  <section class="section">
+    <div class="section-head"><h2>Қорға жазылулар</h2></div>
+    {% if watches %}
+    <div class="panel">
+      {% for offer, medicine, pharmacy in watches %}
+      <div class="activity-row"><div><h3>{{ medicine.name }} · {{ medicine.pack }}</h3><p class="muted">{{ pharmacy.city }}, {{ pharmacy.name }} · {{ pharmacy.address }}</p></div>
+        <button class="button outline" type="button" data-watch-remove="{{ offer.id }}">Жазылуды жою</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">Белсенді жазылу жоқ.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block title %}Жеке кабинет — DáriQai{% endblock %}
+{% block content %}
+<div class="wrap interior">
+{% if user %}
+  <p class="crumb"><a href="/">Басты бет</a> / Жеке кабинет</p>
+  <div class="section-head"><div><h1>{{ user.name }}</h1><p class="lead">Бронь тарихы · {{ orders | length }}</p></div><div class="account-actions"><a class="button outline" href="/notifications?city={{ city | urlencode }}">Хабарламалар{% if unread %}<span class="tag green">{{ unread }}</span>{% endif %}</a><button type="button" class="button outline" data-logout>Шығу</button></div></div>
+  {% if user.role == 'admin' %}<p><a class="button primary" href="/admin">Каталогты басқару {{ icon('arrow',16) }}</a></p>{% endif %}
+  {% for order in orders %}<article class="panel order" id="booking-{{ order.id }}">
+    <div class="section-head"><div><h2>Бронь №{{ order.id }}</h2><p class="muted"><time datetime="{{ order.created_at }}">{{ order.created_at[:10] }}</time></p></div><span class="tag green">Расталды</span></div>
+    {% for row in order['items'] %}<div class="order-line"><div><strong>{{ row.item }}</strong><p class="muted">{{ row.pickup }}</p></div><span>{{ row.quantity }} дана · {{ row.price | tenge }}</span></div>{% endfor %}
+    <p class="total">Барлығы <strong>{{ order.total | tenge }}</strong></p>
+  </article>{% else %}<div class="empty">{{ icon('bag',31) }}<h2>Бронь тарихы бос</h2><a class="button outline" href="/catalog?city={{ city | urlencode }}">Каталогқа өту</a></div>{% endfor %}
+{% else %}
+  <div class="auth-layout">
+    <section class="auth-note"><h1>Броньды бір жерде басқарыңыз.</h1><p>Аккаунт арқылы себетті сақтап, рәсімделген броньдарды қайта көре аласыз.</p><small>Демонстрациялық аккаунт оқу деректерімен жұмыс істейді.</small></section>
+    <section class="panel auth-panel">
+      <div class="auth-tabs"><button type="button" class="selected" data-mode="login" aria-pressed="true">Кіру</button><button type="button" data-mode="register" aria-pressed="false">Тіркелу</button></div>
+      <form id="auth-form">
+        <label id="name-field" hidden>Атыңыз<input name="name" minlength="2" maxlength="60" autocomplete="name" disabled></label>
+        <label>Электрондық пошта<input name="email" type="email" maxlength="128" autocomplete="username" required></label>
+        <label>Құпиясөз<input name="password" type="password" minlength="8" maxlength="96" autocomplete="current-password" required></label>
+        <button class="button primary auth-submit">Кіру {{ icon('arrow',17) }}</button>
+      </form>
+      {% if request.query_params.get('next') == '/admin' %}<p class="muted">Басқару бөліміне кіру үшін әкімші аккаунтын пайдаланыңыз.</p>{% else %}<button class="button outline" type="button" data-demo>Демо аккаунтпен кіру</button>{% endif %}
+    </section>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% from 'icons.html' import icon, pack %}
+<!DOCTYPE html>
+<html lang="kk" data-city="{{ city }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}DáriQai — Дәріні іздеу{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/brand.svg" type="image/svg+xml">
+<script defer src="/static/site.js"></script>
+<script defer src="/static/shopping.js"></script>
+<script defer src="/static/activity.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Негізгі мазмұнға өту</a>
+<header class="top"><div class="wrap top-inner">
+  <a class="brand" href="/?city={{ city | urlencode }}"><img src="/static/brand.svg" alt="" width="38" height="38">Dári<span>Qai</span></a>
+  <nav class="nav" aria-label="Негізгі мәзір">
+    <a href="/?city={{ city | urlencode }}" {% if request.url.path == '/' %}class="current" aria-current="page"{% endif %}>Басты бет</a>
+    <a href="/catalog?city={{ city | urlencode }}" {% if request.url.path == '/catalog' or request.url.path.startswith('/medicine/') %}class="current"{% endif %}>Каталог</a>
+    <a href="/pharmacies?city={{ city | urlencode }}" {% if request.url.path.startswith('/pharmacies') %}class="current"{% endif %}>Дәріханалар</a>
+    {% if user and user.role == 'admin' %}<a href="/admin">Басқару</a>{% endif %}
+  </nav>
+  <div class="top-actions">
+    <a class="icon-button list-link" data-list-link href="/shopping-list?city={{ city | urlencode }}" aria-label="Дәрілер тізімі" title="Дәрілер тізімі">{{ icon('heart',19) }}<span data-list-count hidden></span></a>
+    {% if request.url.path != "/admin" %}<label class="location">{{ icon('pin',17) }}<span class="sr-only">Қала</span><select id="city-switch">{% for value in cities %}<option {% if value == city %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endif %}
+    <a class="icon-button" href="/cart?city={{ city | urlencode }}" aria-label="Себет" title="Себет">{{ icon('bag',19) }}</a>
+    <a class="account-button" aria-label="{{ 'Жеке кабинет' if user else 'Кіру' }}" href="/account?city={{ city | urlencode }}">{{ icon('user',17) }}<span>{{ 'Кабинет' if user else 'Кіру' }}</span></a>
+  </div>
+</div></header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="footer"><div class="wrap foot-inner"><a class="brand compact" href="/?city={{ city | urlencode }}"><img src="/static/brand.svg" alt="" width="30" height="30">Dári<span>Qai</span></a><p>Оқу жобасы · Бағалар, мекенжайлар мен қор үлгі ретінде берілген.</p><div class="footer-links"><a href="/admin">Әкімші</a><a href="/docs">API құжаттамасы {{ icon('arrow',16) }}</a></div></div></footer>
+<div class="toast" id="notification" role="status" hidden></div>
+</body>
+</html>
