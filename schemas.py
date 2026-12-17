@@ -65,3 +65,19 @@ class ListCartInput(Input):
 
 class NoticeRead(Input):
     through_id: Annotated[int, Field(gt=0)]
+
+
+class PharmacyInput(Input):
+    name: Annotated[str, Field(min_length=2, max_length=80)]
+    address: Annotated[str, Field(min_length=3, max_length=200)]
+    hours: Annotated[str, Field(min_length=5, max_length=30)]
+
+    @field_validator("hours")
+    @classmethod
+    def valid_hours(cls, value):
+        if value == "Тәулік бойы":
+            return value
+        value = value.replace("-", "–")
+        if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d–(?:[01]\d|2[0-3]):[0-5]\d", value):
+            raise ValueError("08:00–22:00 немесе Тәулік бойы деп енгізіңіз.")
+        return value

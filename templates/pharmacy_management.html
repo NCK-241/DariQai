@@ -1,0 +1,27 @@
+{% if pharmacy and user and user.role == 'admin' %}
+<details class="panel inventory" id="pharmacy-management">
+  <summary><strong>Дәріхананы басқару</strong> · Деректер, баға және қор</summary>
+  <h2>Дәріхана деректері</h2>
+  <form data-pharmacy-edit="{{ pharmacy.id }}">
+    <div class="form-grid">
+      <label>Атауы<input name="name" value="{{ pharmacy.name }}" minlength="2" maxlength="80" required></label>
+      <label>Мекенжайы<input name="address" value="{{ pharmacy.address }}" minlength="3" maxlength="200" required></label>
+      <label>Жұмыс уақыты<input name="hours" value="{{ pharmacy.hours }}" placeholder="08:00–22:00" maxlength="30" required><small>08:00–22:00 немесе Тәулік бойы</small></label>
+    </div>
+    <button class="button primary">Деректерді сақтау</button>
+  </form>
+  <h2>Баға және қор</h2>
+  <label>Дәріні іздеу<input type="search" id="inventory-search" maxlength="100" placeholder="Атауы немесе қаптамасы"></label>
+    <div class="inventory-list" data-pharmacy-id="{{ pharmacy.id }}">
+      {% for item in medicines %}{% set offer = offers.get(item.id) %}
+      <form class="inventory-row" data-offer="{{ item.id }}" data-search="{{ item.name }} {{ item.ingredient }} {{ item.pack }}">
+        <div><h3>{{ item.name }}</h3><p class="muted">{{ item.form }} · {{ item.pack }}</p><span class="tag {{ 'green' if offer and offer.stock else 'gray' }}" data-stock-status>{{ 'Қорда бар' if offer and offer.stock else ('Қорда жоқ' if offer else 'Ұсыныс қосылмаған') }}</span></div>
+        <label>Баға (₸)<input name="price" type="number" min="1" max="1000000" value="{{ offer.price if offer else '' }}" required></label>
+        <label>Қор (дана)<input name="stock" type="number" min="0" max="10000" value="{{ offer.stock if offer else '' }}" required></label>
+        <button class="button outline" data-save-offer>{{ 'Сақтау' if offer else 'Қосу' }}</button>
+      </form>
+      {% endfor %}
+      <p data-no-matches {% if medicines %}hidden{% endif %}>Дәрі табылмады.</p>
+    </div>
+</details>
+{% endif %}

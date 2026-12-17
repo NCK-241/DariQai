@@ -182,7 +182,25 @@ for (const form of document.querySelectorAll("[data-offer]")) {
       label.classList.toggle("gray", saved.stock === 0);
       label.textContent = saved.stock > 0 ? "Қорда бар" : "Қорда жоқ";
       event.submitter.textContent = "Сақтау";
-      notify("Ұсыныс сақталды.");
+      if (document.querySelector("#pharmacy-management")) {
+        location.hash = "pharmacy-management";
+        location.reload();
+      } else notify("Ұсыныс сақталды.");
     });
   });
+}
+
+for (const form of document.querySelectorAll("[data-pharmacy-edit]")) {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    perform(event.submitter, async () => {
+      await api("/admin/pharmacies/" + form.dataset.pharmacyEdit, "PUT", Object.fromEntries(new FormData(form)));
+      location.reload();
+    });
+  });
+}
+
+if (location.hash === "#pharmacy-management") {
+  const management = document.querySelector("#pharmacy-management");
+  if (management) management.open = true;
 }

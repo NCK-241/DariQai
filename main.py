@@ -82,7 +82,11 @@ def catalog_page(request, filters, db, user, pharmacy=None):
     return render(request, "catalog.html", user, filters.city, filters=filters, pharmacy=pharmacy,
                   results=catalog.catalog(db, filters, pharmacy.id if pharmacy else None),
                   categories=catalog.categories(db), base=urlencode(base), catalog_path=path,
-                  filtered=bool(set(base) - {"city"}) or filters.page > 1)
+                  filtered=bool(set(base) - {"city"}) or filters.page > 1,
+                  medicines=db.scalars(select(Medicine).where(Medicine.active == True).order_by(Medicine.name)).all()
+                  if pharmacy and user and user.role == "admin" else [],
+                  offers={offer.medicine_id: offer for offer in db.scalars(select(Offer).where(Offer.pharmacy_id == pharmacy.id)).all()}
+                  if pharmacy and user and user.role == "admin" else {})
 
 
 @app.get("/catalog", response_class=HTMLResponse, include_in_schema=False)

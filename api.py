@@ -8,8 +8,8 @@ from sqlalchemy.exc import IntegrityError
 import booking
 import catalog
 import inventory_activity
-from database import Category, Medicine, Offer, User
-from schemas import CategoryInput, Credentials, ListCartInput, MedicineInput, NoticeRead, OfferInput, Quantity, Registration
+from database import Category, Medicine, Offer, Pharmacy, User
+from schemas import CategoryInput, Credentials, ListCartInput, MedicineInput, NoticeRead, OfferInput, PharmacyInput, Quantity, Registration
 from security import COOKIE, get_db, hash_password, require_admin, require_user, token_for, verify_password
 
 api = APIRouter(prefix="/api")
@@ -213,6 +213,15 @@ def find(db, model, key):
     item = db.get(model, key)
     if item is None:
         raise HTTPException(404, "Жазба табылмады.")
+    return item
+
+
+@admin.put("/pharmacies/{pharmacy_id}")
+def update_pharmacy(pharmacy_id: POS, data: PharmacyInput, db=Depends(get_db)):
+    item = find(db, Pharmacy, pharmacy_id)
+    for field, value in data.model_dump().items():
+        setattr(item, field, value)
+    commit(db)
     return item
 
 

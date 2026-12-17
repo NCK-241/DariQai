@@ -7,6 +7,7 @@
   <section class="catalog" id="catalog" aria-labelledby="catalog-title">
     <div class="section-head"><div><h1 id="catalog-title">{{ pharmacy.name if pharmacy else 'Дәрілер каталогы' }}</h1><p class="muted" aria-live="polite">{{ results.total }} {% if pharmacy %}қолжетімді {% endif %}қаптама{% if filters.q %} · «{{ filters.q }}»{% endif %}</p></div></div>
     {% if pharmacy %}<div class="pharmacy-meta">{{ icon('pin',18) }} {{ city }}, {{ pharmacy.address }} <span>{{ icon('clock',17) }} {{ pharmacy.hours }}</span></div>{% endif %}
+    {% include "pharmacy_management.html" %}
     <form method="get" action="{{ catalog_path }}" class="filters">
       <input type="hidden" name="city" value="{{ city }}"><label class="catalog-query">{{ icon('search',18) }}<span class="sr-only">Дәрінің атауы</span><input name="q" type="search" maxlength="100" value="{{ filters.q }}" placeholder="Дәрінің атауы"></label>
       <label>{{ icon('sliders',17) }} <span class="sr-only">Санат</span><select name="category"><option value="0">Барлық санат</option>{% for item in categories %}<option value="{{ item.id }}" {% if item.id == filters.category %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
